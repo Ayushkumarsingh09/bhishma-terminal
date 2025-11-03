@@ -1,0 +1,41 @@
+# Dependencies & build
+node_modules/
+.next/
+dist/
+target/
+.turbo/
+.pnpm-store/
+coverage/
+playwright-report/
+test-results/
+
+# Local data & secrets
+data/
+data/object-store/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# IDE / agent (private)
+.cursor/
+.codex/
+agent-transcripts/
+*.canvas.tsx
+scripts/bootstrap_git_history.py
+
+# Internal/spec dumps kept private (not published)
+docs/00_ENGINEERING_OPERATING_MODEL.md
+docs/03_FEATURE_SPECIFICATIONS.md
+docs/04_IMPLEMENTATION_GUIDE.md
+docs/05_MASTER_CURSOR_PROMPT.md
+docs/ARCHITECTURE_REVIEW.md
+docs/M0_EXIT_CRITERIA.md
+docs/M1_SPRINT_PLAN.md
+docs/08_P0_PRODUCT_BACKLOG.md
+
+# Python venv for optional AI worker
+workers/ai/.venv/
+__pycache__/
+*.pyc
