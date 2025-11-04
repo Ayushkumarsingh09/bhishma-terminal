@@ -1,0 +1,103 @@
+name: bhishma
+
+x-jwt: &jwt
+  BHISHMA_JWT_SECRET: dev-only-change-me-bhishma-jwt-secret-32b
+  BHISHMA_JWT_ISSUER: bhishma-platform
+  BHISHMA_JWT_TTL_SECS: "900"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bhishma
+      POSTGRES_PASSWORD: bhishma
+      POSTGRES_DB: bhishma
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bhishma -d bhishma"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: bhishma
+      MINIO_ROOT_PASSWORD: bhishma-minio-dev
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  ai:
+    profiles: ["ai"]
+    image: python:3.12-slim
+    working_dir: /app
+    command: >
+      bash -lc "pip install --no-cache-dir -r requirements.txt
+      && uvicorn app:app --host 0.0.0.0 --port 8090"
+    volumes:
+      - ./workers/ai:/app
+    ports:
+      - "8090:8090"
+
+  platform:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.platform
+    environment:
+      <<: *jwt
+      DATABASE_URL: postgres://bhishma:bhishma@postgres:5432/bhishma
+      PLATFORM_LISTEN_ADDR: 0.0.0.0:8081
+      RUST_LOG: info,sqlx=warn
+      BHISHMA_AI_WORKER_URL: ${BHISHMA_AI_WORKER_URL:-}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.gateway
+    environment:
+      <<: *jwt
+      PLATFORM_BASE_URL: http://platform:8081
+      GATEWAY_LISTEN_ADDR: 0.0.0.0:8080
+      RUST_LOG: info
+    ports:
+      - "8080:8080"
+    depends_on:
+      - platform
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
+      GATEWAY_INTERNAL_URL: http://gateway:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - gateway
+
+volumes:
+  pgdata:
+  miniodata:
