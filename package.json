@@ -1,0 +1,11 @@
+{
+  "name": "bhishma",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @bhishma/web dev",
+    "build:web": "pnpm --filter @bhishma/web build",
+    "lint:web": "pnpm --filter @bhishma/web lint",
+    "test:web": "pnpm --filter @bhishma/web test"
+  }
+}
