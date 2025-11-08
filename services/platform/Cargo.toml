@@ -1,0 +1,51 @@
+[package]
+name = "bhishma-platform"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "bhishma_platform"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bhishma-platform"
+path = "src/main.rs"
+
+[dependencies]
+metrics = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+anyhow = { workspace = true }
+axum = { workspace = true }
+bcrypt = { workspace = true }
+bhishma-common = { workspace = true }
+bhishma-market = { workspace = true }
+bhishma-valuation = { workspace = true }
+bhishma-risk = { workspace = true }
+bhishma-corpfin = { workspace = true }
+bhishma-derivatives = { workspace = true }
+bytes = { workspace = true }
+chrono = { workspace = true }
+dotenvy = { workspace = true }
+futures = { workspace = true }
+http = { workspace = true }
+jsonwebtoken = { workspace = true }
+object_store = { workspace = true }
+reqwest = { workspace = true }
+rust_xlsxwriter = { workspace = true }
+zip = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+http = { workspace = true }
+http-body-util = "0.1"
+serde_json = { workspace = true }
+tower = { workspace = true, features = ["util"] }
