@@ -1,0 +1,18 @@
+FROM rust:bookworm AS builder
+WORKDIR /app
+COPY Cargo.toml ./
+COPY crates ./crates
+COPY services ./services
+RUN cargo build --release -p bhishma-platform
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && useradd -r -u 10001 bhishma
+WORKDIR /app
+COPY --from=builder /app/target/release/bhishma-platform /usr/local/bin/bhishma-platform
+ENV RUST_LOG=info
+EXPOSE 8081
+USER bhishma
+CMD ["bhishma-platform"]
