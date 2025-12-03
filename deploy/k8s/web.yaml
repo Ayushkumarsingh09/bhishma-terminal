@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bhishma-web
+  namespace: bhishma
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bhishma-web
+  template:
+    metadata:
+      labels:
+        app: bhishma-web
+    spec:
+      containers:
+        - name: web
+          image: bhishma/web:staging
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_BASE_URL
+              value: ""
+            - name: GATEWAY_INTERNAL_URL
+              value: "http://bhishma-gateway:8080"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bhishma-web
+  namespace: bhishma
+spec:
+  selector:
+    app: bhishma-web
+  ports:
+    - port: 3000
+      targetPort: 3000
