@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bhishma-platform
+  namespace: bhishma
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bhishma-platform
+  template:
+    metadata:
+      labels:
+        app: bhishma-platform
+    spec:
+      containers:
+        - name: platform
+          image: bhishma/platform:staging
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: bhishma-config
+            - secretRef:
+                name: bhishma-secrets
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bhishma-platform
+  namespace: bhishma
+spec:
+  selector:
+    app: bhishma-platform
+  ports:
+    - port: 8081
+      targetPort: 8081
