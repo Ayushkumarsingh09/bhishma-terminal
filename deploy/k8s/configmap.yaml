@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bhishma-config
+  namespace: bhishma
+data:
+  BHISHMA_JWT_ISSUER: "bhishma-platform"
+  BHISHMA_JWT_TTL_SECS: "900"
+  PLATFORM_LISTEN_ADDR: "0.0.0.0:8081"
+  GATEWAY_LISTEN_ADDR: "0.0.0.0:8080"
+  PLATFORM_BASE_URL: "http://bhishma-platform:8081"
+  RUST_LOG: "info,sqlx=warn"
+  NEXT_PUBLIC_API_BASE_URL: ""
