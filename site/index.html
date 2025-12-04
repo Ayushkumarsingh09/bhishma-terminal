@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bhishma Terminal — Institutional Financial Intelligence</title>
+  <meta name="description" content="Bhishma Terminal — Rust + Next.js institutional finance MVP by Ayush Kumar Singh." />
+  <link rel="icon" href="assets/bhishma-logo.png" />
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "dark",
+      securityLevel: "loose",
+      flowchart: { curve: "basis" },
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #05070c;
+      --panel: #0e1520;
+      --border: #243041;
+      --text: #e8eef7;
+      --muted: #8b9bb0;
+      --accent: #9fb0c4;
+      --blue: #3d5a80;
+      --up: #3dd68c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1a2740 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #152033 0%, transparent 50%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header {
+      text-align: center;
+      padding: 2.5rem 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    header img {
+      width: min(240px, 70vw);
+      height: auto;
+      filter: drop-shadow(0 12px 40px rgba(120, 150, 200, 0.25));
+    }
+    h1 {
+      margin: 1rem 0 0.35rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 0.02em;
+    }
+    .tag {
+      color: var(--muted);
+      max-width: 46rem;
+      margin: 0 auto 1.25rem;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+    .badge {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .badge a { color: var(--up); }
+    section {
+      margin-top: 2.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(20,28,42,0.9), rgba(10,14,22,0.95));
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    p { color: var(--muted); margin-top: 0; }
+    .mermaid {
+      background: #0a1018;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-top: 1rem;
+    }
+    .card {
+      border: 1px solid var(--border);
+      padding: 1rem;
+      background: rgba(0,0,0,0.25);
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--text); }
+    .card p { margin: 0; font-size: 0.9rem; }
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      color: #c7d2e0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="assets/bhishma-logo.png" alt="Bhishma logo" />
+      <h1>Bhishma Terminal</h1>
+      <p class="tag">
+        Institutional financial intelligence MVP — markets, fundamentals, valuation,
+        portfolio &amp; risk, AI research, corp fin, options/FI, admin &amp; reporting.
+        Built with Rust services and a Next.js terminal shell.
+      </p>
+      <div class="badges">
+        <span class="badge"><a href="https://github.com/Ayushkumarsingh09/bhishma-terminal">GitHub Repo</a></span>
+        <span class="badge">Author: Ayush Kumar Singh</span>
+        <span class="badge">Demo / Sandbox / Live planes</span>
+        <span class="badge">MIT License</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>System architecture</h2>
+      <p>Edge gateway → modular platform → pure calculation crates → Postgres / object store.</p>
+      <pre class="mermaid">
+flowchart TB
+  WEB[Next.js Terminal] --> GW[Gateway JWT / API-key]
+  GW --> PL[Platform monolith]
+  PL --> VAL[valuation]
+  PL --> RISK[risk]
+  PL --> CORP[corpfin]
+  PL --> DER[derivatives]
+  PL --> PG[(PostgreSQL)]
+  PL --> OBJ[(Object store)]
+      </pre>
+    </section>
+
+    <section>
+      <h2>Capability coverage</h2>
+      <div class="grid">
+        <div class="card"><h3>Markets</h3><p>Quotes, symbology, options BS/IV, bonds, macro</p></div>
+        <div class="card"><h3>Fundamentals</h3><p>Companies, filings, statements, screener</p></div>
+        <div class="card"><h3>Analytics</h3><p>DCF, comps, VaR, rebalance, LBO</p></div>
+        <div class="card"><h3>Intelligence</h3><p>RAG research, citations, transcripts, verify</p></div>
+        <div class="card"><h3>Enterprise</h3><p>Admin, API keys, PDF/PPTX, K8s docs</p></div>
+        <div class="card"><h3>Honesty</h3><p>LIVE never silent-fake demo data</p></div>
+      </div>
+      <pre class="mermaid">
+pie showData
+  title Module emphasis
+  "Markets" : 22
+  "Fundamentals" : 18
+  "Portfolio/Risk" : 16
+  "Research AI" : 14
+  "Corp Fin" : 12
+  "Derivatives/Macro" : 10
+  "Admin/Reports" : 8
+      </pre>
+    </section>
+
+    <section>
+      <h2>Auth &amp; request flow</h2>
+      <pre class="mermaid">
+sequenceDiagram
+  participant U as User
+  participant W as Web
+  participant G as Gateway
+  participant P as Platform
+  U->>W: Login / navigate
+  W->>G: REST or SSE
+  G->>P: Proxy + AuthZ
+  P-->>W: JSON / stream / files
+      </pre>
+    </section>
+
+    <section>
+      <h2>Data planes</h2>
+      <pre class="mermaid">
+flowchart LR
+  DEMO[DEMO seed] --> UI[Terminal badge]
+  SANDBOX[SANDBOX delayed] --> UI
+  LIVE[LIVE entitled] --> UI
+  LIVE -.->|blocked| FAKE[Silent fake data]
+      </pre>
+    </section>
+
+    <section>
+      <h2>Run locally</h2>
+      <p>
+        Full interactive terminal: WSL Postgres + <code>scripts/wsl-start-binaries.sh</code>,
+        then <code>pnpm dev:web</code> → <code>http://localhost:3000</code><br/>
+        Demo login: <code>demo@bhishma.local</code> / <code>BhishmaDemo!23</code>
+      </p>
+      <p>
+        Source &amp; diagrams also in the
+        <a href="https://github.com/Ayushkumarsingh09/bhishma-terminal#readme">repository README</a>.
+      </p>
+    </section>
+
+    <footer>
+      © Ayush Kumar Singh · Bhishma Terminal · Hosted on GitHub Pages
+    </footer>
+  </div>
+</body>
+</html>
