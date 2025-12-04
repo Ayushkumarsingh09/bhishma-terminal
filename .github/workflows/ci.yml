@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bhishma
+          POSTGRES_PASSWORD: bhishma
+          POSTGRES_DB: bhishma
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bhishma -d bhishma"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://bhishma:bhishma@localhost:5432/bhishma
+      BHISHMA_JWT_SECRET: ci-test-secret-bhishma-jwt-32bytes!!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check --workspace
+      - name: Test
+        run: cargo test --workspace
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install
+      - run: pnpm --filter @bhishma/web lint
+      - run: pnpm --filter @bhishma/web test
+      - run: pnpm --filter @bhishma/web build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8080
