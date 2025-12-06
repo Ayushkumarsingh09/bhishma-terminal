@@ -1,0 +1,5 @@
+[toolchain]
+channel = "stable"
+# Prefer MSVC on Windows when Visual Studio Build Tools are installed.
+# If only MinGW is available: rustup default stable-x86_64-pc-windows-gnu
+profile = "default"
