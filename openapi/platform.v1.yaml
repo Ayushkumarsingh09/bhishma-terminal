@@ -1,0 +1,630 @@
+openapi: 3.1.0
+info:
+  title: Bhishma Platform API
+  version: 0.1.0
+  description: M1 platform surface (auth, dashboard demo, search, audit).
+servers:
+  - url: http://localhost:8080
+    description: Local gateway
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200":
+          description: OK
+  /readyz:
+    get:
+      summary: Readiness (DB check on platform)
+      responses:
+        "200":
+          description: Ready
+  /metrics:
+    get:
+      summary: Prometheus metrics scrape
+      responses:
+        "200":
+          description: Prometheus text exposition
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Issued access token
+        "401":
+          description: Invalid credentials
+  /api/v1/auth/me:
+    get:
+      summary: Current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+  /api/v1/dashboard/overview:
+    get:
+      summary: Demo dashboard overview
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Widget payload with data_plane notice
+  /api/v1/search:
+    get:
+      summary: Company search
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ranked hits
+  /api/v1/audit:
+    get:
+      summary: Recent audit log entries for the organization (Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Audit entries newest first
+        "403":
+          description: Requires Admin role
+  /api/v1/companies:
+    get:
+      summary: List active companies
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Company list
+  /api/v1/companies/{key}:
+    get:
+      summary: Company profile by ticker or UUID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Profile with optional demo quote
+        "404":
+          description: Not found
+  /api/v1/companies/{key}/history:
+    get:
+      summary: Demo OHLC history
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+        - in: query
+          name: range
+          schema: { type: string, enum: [1M, 3M, 6M, 1Y, 5Y] }
+      responses:
+        "200":
+          description: OHLC bars
+  /api/v1/symbology/resolve:
+    get:
+      summary: Resolve ticker/CIK to instrument id
+      description: |
+        M2 symbology MVP against `companies`. Exact ticker+exchange_mic when MIC provided;
+        otherwise exact ticker among active listings. Ambiguity returns 409 with candidates.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          required: false
+          schema: { type: string }
+        - in: query
+          name: exchange_mic
+          required: false
+          schema: { type: string, example: XNAS }
+        - in: query
+          name: cik
+          required: false
+          schema: { type: string }
+        - in: query
+          name: include_delisted
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Resolved instrument
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [instrument_id, ticker, exchange_mic, name]
+                properties:
+                  instrument_id: { type: string, format: uuid }
+                  ticker: { type: string }
+                  exchange_mic: { type: string }
+                  name: { type: string }
+                  cik: { type: string }
+        "404":
+          description: Unresolved
+        "409":
+          description: Ambiguous ticker — candidates listed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: integer, example: 409 }
+                  detail: { type: string }
+                  candidates:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        instrument_id: { type: string, format: uuid }
+                        ticker: { type: string }
+                        exchange_mic: { type: string }
+                        name: { type: string }
+  /api/v1/news:
+    get:
+      summary: News shell feed
+      description: |
+        Curated demo/sandbox headlines (`demo_news`). Live orgs receive an empty list
+        with notice — never silent fake wire copy.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          required: false
+          schema: { type: string, example: AAPL }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, default: 50, maximum: 100 }
+      responses:
+        "200":
+          description: Headline list with data_plane notice
+  /api/v1/filings:
+    get:
+      summary: List filing metadata
+      description: |
+        M3 filings shell. Demo seed rows hidden on live plane. EDGAR ingest adds `source=edgar` rows.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          schema: { type: string }
+        - in: query
+          name: form
+          schema: { type: string, example: 10-K }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Filing metadata list
+  /api/v1/filings/{id}:
+    get:
+      summary: Filing detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Filing
+        "404":
+          description: Not found
+  /api/v1/admin/filings/ingest:
+    post:
+      summary: Ingest EDGAR submissions index for a ticker/CIK
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Upsert summary
+  /api/v1/watchlists:
+    get:
+      summary: List user watchlists
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Watchlist summaries
+    post:
+      summary: Create watchlist
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Created
+  /api/v1/watchlists/{id}:
+    get:
+      summary: Watchlist detail with quotes
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail
+    delete:
+      summary: Delete watchlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Deleted
+  /api/v1/portfolios:
+    get:
+      summary: List user portfolios
+      description: M4 portfolio books for the authenticated user/org.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Portfolio summaries
+    post:
+      summary: Create portfolio
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Created
+  /api/v1/portfolios/{id}:
+    get:
+      summary: Portfolio detail with marked holdings
+      description: |
+        Demo/sandbox mark with seed quotes. Live returns holdings without silent demo marks.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail
+        "404":
+          description: Not found
+  /api/v1/portfolios/{id}/holdings:
+    post:
+      summary: Upsert holding by ticker
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Upserted
+  /api/v1/portfolios/{id}/risk/var:
+    post:
+      summary: Historical VaR on marked book
+      description: |
+        Demo/sandbox only (synthetic returns from seed change_pct). Live refuses silent demo returns.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: VaR result
+        "400":
+          description: Live plane or invalid model
+  /api/v1/portfolios/{id}/risk/stress:
+    post:
+      summary: Parallel equity stress shocks
+      description: Live plane refuses silent demo marks/shocks.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Stress rows
+        "400":
+          description: Live plane or invalid model
+  /api/v1/research/sessions:
+    get:
+      summary: List research chat sessions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Sessions
+    post:
+      summary: Create research session
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Created
+  /api/v1/research/sessions/{id}:
+    get:
+      summary: Session messages + citations
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail
+  /api/v1/research/chat:
+    post:
+      summary: Research chat (JSON)
+      description: |
+        RAG over demo filings/news chunks with citations. Live refuses demo corpus.
+        Optional synthesis via BHISHMA_AI_WORKER_URL (ADR-0003).
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Answer + citations
+  /api/v1/research/chat/stream:
+    post:
+      summary: Research chat (SSE)
+      description: Streams meta, token, done events.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: text/event-stream
+  /api/v1/deals:
+    get:
+      summary: List precedent / announced deals
+      description: Demo seed deal database. Live returns empty (no silent fake wire).
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, example: closed }
+        - in: query
+          name: sector
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deal list
+  /api/v1/deals/{id}:
+    get:
+      summary: Deal detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Deal
+  /api/v1/ipo:
+    get:
+      summary: IPO pipeline list
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, example: filed }
+      responses:
+        "200":
+          description: IPO names
+  /api/v1/ipo/{id}:
+    get:
+      summary: IPO detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: IPO
+  /api/v1/corpfin/accretion:
+    post:
+      summary: Accretion / dilution model
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Model result
+  /api/v1/corpfin/lbo:
+    post:
+      summary: Simplified LBO (MOIC / IRR)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Model result
+  /api/v1/reports:
+    get:
+      summary: List report jobs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Jobs
+    post:
+      summary: Create company brief PDF report
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Completed or failed job
+  /api/v1/reports/{id}/download:
+    get:
+      summary: Download report artifact
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: application/pdf
+  /api/v1/admin/users:
+    get:
+      summary: List org users (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Users
+        "403":
+          description: Forbidden
+  /api/v1/admin/roles:
+    get:
+      summary: List roles (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Roles
+  /api/v1/admin/feature-flags:
+    get:
+      summary: List feature flags (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Flags
+    patch:
+      summary: Toggle feature flag (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Updated flag
+  /api/v1/admin/api-keys:
+    get:
+      summary: List API keys (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Keys (no secrets)
+    post:
+      summary: Create API key (Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Key metadata + one-time secret
+  /api/v1/options/chain:
+    get:
+      summary: Demo options chain
+      description: Synthetic chain. Live returns empty.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          schema: { type: string, example: AAPL }
+      responses:
+        "200":
+          description: Chain rows
+  /api/v1/options/bs:
+    post:
+      summary: Black-Scholes price + Greeks
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Model result
+  /api/v1/fixed-income/bonds:
+    get:
+      summary: Demo bond list
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Bonds
+  /api/v1/fixed-income/duration:
+    post:
+      summary: Bond duration / convexity
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Model result
+  /api/v1/private-markets/companies:
+    get:
+      summary: Demo private companies
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Companies
+  /api/v1/private-markets/deals:
+    get:
+      summary: Demo private deals
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Deals
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
