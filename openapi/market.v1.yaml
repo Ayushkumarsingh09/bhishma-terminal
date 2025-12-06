@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: Bhishma Market API
+  version: 0.1.0
+  description: |
+    M2 market read surface (demo plane). Quotes are served through `MarketDataPort`
+    adapters; this spec documents the platform monolith stub until `services/market` extracts.
+servers:
+  - url: http://localhost:8080
+    description: Local gateway (proxies to platform)
+paths:
+  /api/v1/market/quotes:
+    get:
+      summary: List or filter demo quotes
+      description: |
+        Returns quotes for the caller's org data plane:
+        - `demo` → `DemoMarketDataAdapter` seed corpus
+        - `sandbox` → delayed seed and/or pluggable HTTP vendor (`BHISHMA_SANDBOX_MARKET_*`)
+        - `live` → empty list with notice (never silent fake data)
+        Requires JWT.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ticker
+          required: false
+          schema:
+            type: string
+            example: AAPL
+          description: When set, returns matching listing(s); 404 if unknown on demo plane.
+      responses:
+        "200":
+          description: Quote payload with data plane metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketQuotesResponse"
+        "401":
+          description: Missing or invalid bearer token
+        "404":
+          description: Ticker not found on demo plane
+  /api/v1/market/quotes/{symbol}:
+    get:
+      summary: Quote by symbol
+      description: |
+        Resolves symbology (ticker + optional exchange_mic) then returns the demo quote.
+        Ambiguous tickers return 409 with candidates (same shape as `/symbology/resolve`).
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: symbol
+          required: true
+          schema:
+            type: string
+            example: AAPL
+        - in: query
+          name: exchange_mic
+          required: false
+          schema:
+            type: string
+            example: XNAS
+      responses:
+        "200":
+          description: Single quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketQuoteDto"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Unknown symbol
+        "409":
+          description: Ambiguous ticker (multiple active listings)
+  /api/v1/market/stream:
+    get:
+      summary: Demo quote WebSocket stream
+      description: |
+        Upgrade to WebSocket. Authenticate with `Authorization: Bearer` or
+        `access_token` query (required for browsers). Client ops:
+        `{"op":"subscribe","tickers":["AAPL"]}`, `unsubscribe`, `ping`.
+        Server emits `quote` ticks with ephemeral DEMO jitter (not persisted),
+        plus `heartbeat` / `ready` / `error` frames.
+        Gateway URL: `ws://localhost:8080/api/v1/market/stream?access_token=...`
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: access_token
+          required: false
+          schema: { type: string }
+      responses:
+        "101":
+          description: Switching Protocols
+        "401":
+          description: Missing or invalid token
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    MarketQuoteDto:
+      type: object
+      required:
+        - instrument_id
+        - ticker
+        - name
+        - exchange_mic
+        - last_price
+        - change_pct
+        - volume
+        - as_of
+      properties:
+        instrument_id:
+          type: string
+          format: uuid
+        ticker:
+          type: string
+        name:
+          type: string
+        exchange_mic:
+          type: string
+          description: ISO 10383 MIC
+        last_price:
+          type: string
+          description: Decimal string
+        change_pct:
+          type: string
+          description: Decimal string, percent change
+        volume:
+          type: integer
+          format: int64
+        as_of:
+          type: string
+          format: date-time
+    MarketQuotesResponse:
+      type: object
+      required:
+        - data_plane
+        - source
+        - notice
+        - as_of
+        - quotes
+      properties:
+        data_plane:
+          type: string
+          enum: [demo, sandbox, live]
+        source:
+          type: string
+          example: demo_quotes
+        notice:
+          type: string
+        as_of:
+          type: string
+          format: date-time
+        quotes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketQuoteDto"
