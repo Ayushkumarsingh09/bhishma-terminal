@@ -24,6 +24,8 @@ data/object-store/
 agent-transcripts/
 *.canvas.tsx
 scripts/bootstrap_git_history.py
+scripts/make_logo_transparent.py
+docs/assets/bhishma-logo-source-black.png
 
 # Internal/spec dumps kept private (not published)
 docs/00_ENGINEERING_OPERATING_MODEL.md
