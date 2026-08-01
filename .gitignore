@@ -27,7 +27,9 @@ scripts/bootstrap_git_history.py
 scripts/make_logo_transparent.py
 scripts/today_commits.py
 scripts/batch30_commits.py
+scripts/remove_logo_bg.py
 docs/assets/bhishma-logo-source-black.png
+docs/assets/_preview_readme_bg.png
 
 # Internal/spec dumps kept private (not published)
 docs/00_ENGINEERING_OPERATING_MODEL.md
