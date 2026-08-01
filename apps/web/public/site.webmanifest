@@ -1,0 +1,8 @@
+{
+  "name": "Bhishma Terminal",
+  "short_name": "Bhishma",
+  "icons": [{ "src": "/bhishma-logo.png", "sizes": "512x512", "type": "image/png" }],
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#0e1520"
+}
