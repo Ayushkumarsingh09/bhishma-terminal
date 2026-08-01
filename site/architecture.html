@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Architecture — Bhishma Terminal</title>
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';mermaid.initialize({startOnLoad:true,theme:'dark'});</script>
+<style>body{margin:0;background:#05070c;color:#e8eef7;font-family:Segoe UI,sans-serif;max-width:960px;margin-inline:auto;padding:2rem 1rem}a{color:#3dd68c}.mermaid{background:#0a1018;border:1px solid #243041;padding:1rem}</style>
+</head><body>
+<p><a href="./">← Bhishma Terminal</a></p>
+<h1>Architecture</h1>
+<pre class="mermaid">flowchart TB
+WEB[Next.js]-->GW[Gateway]
+GW-->PL[Platform]
+PL-->VAL[valuation]
+PL-->RISK[risk]
+PL-->PG[(Postgres)]
+</pre>
+</body></html>
