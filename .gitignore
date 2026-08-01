@@ -25,6 +25,7 @@ agent-transcripts/
 *.canvas.tsx
 scripts/bootstrap_git_history.py
 scripts/make_logo_transparent.py
+scripts/today_commits.py
 docs/assets/bhishma-logo-source-black.png
 
 # Internal/spec dumps kept private (not published)
