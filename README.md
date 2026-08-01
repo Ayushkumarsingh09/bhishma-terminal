@@ -321,3 +321,12 @@ MIT © Ayush Kumar Singh
 | `bhishma-risk` | VaR / stress |
 | `bhishma-corpfin` | Accretion / LBO |
 | `bhishma-derivatives` | Options / FI helpers |
+
+### Service layout
+
+| Path | Role |
+|------|------|
+| `services/platform` | Modular monolith APIs |
+| `services/gateway` | Edge auth / proxy |
+| `apps/web` | Terminal UI |
+| `workers/ai` | Optional research worker |
