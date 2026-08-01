@@ -1,0 +1,4 @@
+flowchart TB
+  Client --> Gateway
+  Gateway -->|JWT or API key| Platform
+  Platform --> DB[(Postgres)]
