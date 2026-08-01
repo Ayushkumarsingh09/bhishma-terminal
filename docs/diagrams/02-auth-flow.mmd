@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant U as User
+  participant W as Web
+  participant G as Gateway
+  participant P as Platform
+  U->>W: Login
+  W->>G: Bearer JWT
+  G->>P: Proxy + AuthZ
+  P-->>W: JSON
