@@ -330,3 +330,7 @@ MIT © Ayush Kumar Singh
 | `services/gateway` | Edge auth / proxy |
 | `apps/web` | Terminal UI |
 | `workers/ai` | Optional research worker |
+
+### Public architecture page
+
+See [docs/ARCHITECTURE_PUBLIC.md](docs/ARCHITECTURE_PUBLIC.md) and the [live architecture page](https://ayushkumarsingh09.github.io/bhishma-terminal/architecture.html).
