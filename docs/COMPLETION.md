@@ -27,3 +27,9 @@ Those require vendor contracts and environment secrets (`BHISHMA_LIVE_*`, `OPENA
 ```bash
 bash scripts/wsl-smoke-complete.sh
 ```
+
+## Public portfolio packaging
+
+- GitHub Pages live site
+- Diagram + module + ops documentation published
+- Instruction / master-prompt markdown retained locally only
