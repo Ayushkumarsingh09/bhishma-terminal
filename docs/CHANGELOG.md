@@ -112,3 +112,8 @@
 
 - No application feature code in this change set (Principal Architect / M0 rules).  
 - Template sections in `02`/`03` remain non-binding where they conflict with ADRs/`06`.
+
+## 2026-08-01
+
+- Published public repository and Pages site
+- Added diagram pack, module docs, and operator quickstarts
