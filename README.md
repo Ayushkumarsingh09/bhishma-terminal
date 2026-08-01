@@ -299,3 +299,14 @@ Money and proprietary rates stay as **decimal strings** at API boundaries (no si
 ## License
 
 MIT © Ayush Kumar Singh
+
+---
+
+## Documentation map
+
+- [Module overviews](docs/modules/README.md)
+- [Diagrams](docs/diagrams/README.md)
+- [Local demo](docs/ops/LOCAL_DEMO.md)
+- [Smoke matrix](docs/ops/SMOKE_MATRIX.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
