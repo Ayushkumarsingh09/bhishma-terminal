@@ -310,3 +310,14 @@ MIT © Ayush Kumar Singh
 - [Smoke matrix](docs/ops/SMOKE_MATRIX.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
+
+### Crate layout
+
+| Crate | Role |
+|-------|------|
+| `bhishma-common` | Shared types / symbology |
+| `bhishma-market` | Market ports & adapters |
+| `bhishma-valuation` | DCF / comps |
+| `bhishma-risk` | VaR / stress |
+| `bhishma-corpfin` | Accretion / LBO |
+| `bhishma-derivatives` | Options / FI helpers |
