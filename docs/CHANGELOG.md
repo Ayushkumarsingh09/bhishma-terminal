@@ -117,3 +117,9 @@
 
 - Published public repository and Pages site
 - Added diagram pack, module docs, and operator quickstarts
+
+### Docs hardening
+
+- Expanded module and ops docs
+- Added public architecture/planes Pages
+- Kept internal instruction markdown out of the published tree
