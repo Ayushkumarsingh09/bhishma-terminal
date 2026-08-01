@@ -26,6 +26,7 @@ agent-transcripts/
 scripts/bootstrap_git_history.py
 scripts/make_logo_transparent.py
 scripts/today_commits.py
+scripts/batch30_commits.py
 docs/assets/bhishma-logo-source-black.png
 
 # Internal/spec dumps kept private (not published)
@@ -42,3 +43,6 @@ docs/08_P0_PRODUCT_BACKLOG.md
 workers/ai/.venv/
 __pycache__/
 *.pyc
+
+# Never publish instruction / prompt dumps (keep local only)
+# listed above under Internal/spec dumps
